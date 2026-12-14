@@ -2,18 +2,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Markdown, visibleWidth } from "@earendil-works/pi-tui";
-import { bubble } from "../index.ts";
+import { bubble, PLAIN_THEME, USER_MARKDOWN } from "../index.ts";
 
-const plain = (s) => s;
-const theme = {
-	heading: plain, link: plain, linkUrl: plain, code: plain, codeBlock: plain, codeBlockBorder: plain,
-	quote: plain, quoteBorder: plain, hr: plain, listBullet: plain, bold: plain, italic: plain,
-	strikethrough: plain, underline: plain,
-};
 const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, "");
 
 function render(text, width) {
-	const rows = new Markdown(bubble(text, width), 0, 0, theme).render(width).map((l) => strip(l).trimEnd());
+	const rows = new Markdown(bubble(text, width), 0, 0, PLAIN_THEME, undefined, USER_MARKDOWN).render(width).map((l) => strip(l).trimEnd());
 	while (rows.length && rows[rows.length - 1] === "") rows.pop();
 	return rows;
 }
@@ -40,6 +34,8 @@ const cases = {
 	"inline code and emphasis": "use `npm test` and *not* __this__ # or > that",
 	emoji: "looks good 👍 thanks 🙏",
 	"very long word": "x".repeat(120),
+	"inline code at a wrap": "please run `npm test --watch` in the repo before you push anything to main today",
+	"unpaired markers": "2 * 3 = 6 and snake_case and a lone ` backtick",
 };
 
 for (const [name, input] of Object.entries(cases)) {
@@ -48,10 +44,15 @@ for (const [name, input] of Object.entries(cases)) {
 	});
 }
 
-test("text shows exactly as typed, Markdown characters included", () => {
-	assert.equal(text(render(cases["inline code and emphasis"], 124)), cases["inline code and emphasis"]);
-	assert.equal(text(render(cases.list, 124)), cases.list);
-	assert.equal(text(render(cases["code fence"], 124)), cases["code fence"]);
+test("prose shows as typed", () => {
+	assert.equal(text(render(cases["long prose"], 400)), cases["long prose"]);
+	assert.equal(text(render("silver platter 2.", 80)), "silver platter 2.");
+});
+
+test("inline Markdown is formatted the way pi formats user messages, edges stay aligned", () => {
+	const rows = render(cases["inline code and emphasis"], 124);
+	shape(rows, 124);
+	assert.match(text(rows), /use npm test and not this # or > that/);
 });
 
 test("one empty row above and below the text", () => {

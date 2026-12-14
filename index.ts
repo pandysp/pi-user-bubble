@@ -1,7 +1,7 @@
 // Draws your messages in pi as a right-aligned bubble with a rounded outline, like chat apps.
 // Display only: the message in the session and the model's context is unchanged.
 
-import { visibleWidth } from "@earendil-works/pi-tui";
+import { Markdown, visibleWidth } from "@earendil-works/pi-tui";
 
 const NBSP = "\u00a0"; // Markdown keeps it, while it trims leading spaces
 const BORDER = "\x1b[38;2;102;102;102m"; // #666666
@@ -23,6 +23,20 @@ function breakWord(word: string, max: number): string[] {
 	}
 	if (piece) pieces.push(piece);
 	return pieces;
+}
+
+/**
+ * Keeps Markdown from pairing across rows of the bubble, which would pull the outline apart.
+ * Within a row, a delimiter character that occurs an odd number of times can't be fully paired
+ * there, so its occurrences in that row are swapped for look-alikes and show as typed.
+ */
+const LOOKALIKE: Record<string, string> = { "`": "\u02cb", "*": "\u2217", "_": "\u02cd", "~": "\u02dc" };
+function balance(line: string): string {
+	let out = line;
+	for (const [char, lookalike] of Object.entries(LOOKALIKE)) {
+		if (out.split(char).length % 2 === 0) out = out.split(char).join(lookalike);
+	}
+	return out;
 }
 
 /** Wraps plain text at word boundaries to lines no wider than max columns. Empty lines stay. */
@@ -51,9 +65,20 @@ export function wrap(text: string, max: number): string[] {
 	return lines;
 }
 
-/** Escapes Markdown so the text shows exactly as typed. */
-function literal(text: string): string {
-	return text.replace(/[\\`*_{}[\]()#+\-.!|<>~&]/g, "\\$&");
+// pi renders user messages as Markdown with these options (UserMessageComponent).
+export const USER_MARKDOWN = { preserveOrderedListMarkers: true, preserveBackslashEscapes: true };
+const plain = (s: string) => s;
+export const PLAIN_THEME = {
+	heading: plain, link: plain, linkUrl: plain, code: plain, codeBlock: plain, codeBlockBorder: plain,
+	quote: plain, quoteBorder: plain, hr: plain, listBullet: plain, bold: plain, italic: plain,
+	strikethrough: plain, underline: plain,
+};
+
+/** Columns a line takes once pi has rendered its inline Markdown (backticks, stars and the like disappear). */
+function shownWidth(line: string): number {
+	if (line === "") return 0;
+	const rows = new Markdown(line, 0, 0, PLAIN_THEME as any, undefined, USER_MARKDOWN as any).render(10_000);
+	return Math.max(0, ...rows.map((row: string) => visibleWidth(row.trimEnd())));
 }
 
 /**
@@ -63,14 +88,21 @@ function literal(text: string): string {
 export function bubble(text: string, width: number): string {
 	const frame = 2 + 2 * PADDING_X;
 	const max = Math.max(MIN_TEXT, Math.floor(width * SHARE) - frame);
-	const lines = wrap(text, max);
-	const inner = Math.max(...lines.map(visibleWidth));
+	const lines = wrap(text, max).map(balance);
+	const widths = lines.map(shownWidth);
+	const inner = Math.max(...widths);
 	const indent = NBSP.repeat(Math.max(0, width - inner - frame));
 	const padding = NBSP.repeat(PADDING_X);
-	const row = (line: string) =>
-		`${BORDER}│${RESET}${padding}${literal(line)}${NBSP.repeat(inner - visibleWidth(line))}${padding}${BORDER}│${RESET}`;
+	const row = (line: string, shown: number) =>
+		`${BORDER}│${RESET}${padding}${line}${NBSP.repeat(inner - shown)}${padding}${BORDER}│${RESET}`;
 	const rule = "─".repeat(inner + 2 * PADDING_X);
-	const rows = [`${BORDER}╭${rule}╮${RESET}`, row(""), ...lines.map(row), row(""), `${BORDER}╰${rule}╯${RESET}`];
+	const rows = [
+		`${BORDER}╭${rule}╮${RESET}`,
+		row("", 0),
+		...lines.map((line, i) => row(line, widths[i])),
+		row("", 0),
+		`${BORDER}╰${rule}╯${RESET}`,
+	];
 	// A backslash at the end of a line is a hard line break in Markdown.
 	return rows.map((r) => indent + r).join("\\\n");
 }

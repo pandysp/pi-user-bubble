@@ -33,9 +33,11 @@ pi's built-in `system`, `dark` and `light` themes keep their box, so copy one of
 
 ## What it does
 
-The extension registers a [Markdown transformer](https://docs.pi.dev/latest/extensions) for user messages. It wraps your text to fit the bubble, draws the outline with box-drawing characters and pushes the bubble to the right edge. Your text is shown literally: Markdown such as `*stars*`, backticks or code fences appears as typed instead of being formatted.
+The extension registers a [Markdown transformer](https://docs.pi.dev/latest/extensions) for user messages. It wraps your text to fit the bubble, draws the outline with box-drawing characters and pushes the bubble to the right edge.
 
-Messages are re-drawn when the terminal width changes.
+Your text is formatted the way pi formats user messages: `inline code`, *emphasis* and lists work. Markdown that would reach from one line of the bubble into the next can't be formatted there, because it would pull the outline apart. In such a line, unpaired `` ` `` `*` `_` `~` are shown as look-alike characters (`ˋ ∗ ˍ ˜`). That is also how code fences appear (`ˋˋˋjs`).
+
+pi runs the transformer again when the terminal width changes, so bubbles follow the window.
 
 ## Develop
 
