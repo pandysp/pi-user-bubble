@@ -1,0 +1,41 @@
+{
+	"name": "pi-user-bubble",
+	"version": "0.1.0",
+	"description": "Shows your own messages in pi as a right-aligned bubble with a rounded outline, like chat apps.",
+	"type": "module",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/pandysp/pi-user-bubble.git"
+	},
+	"keywords": [
+		"pi-package",
+		"pi",
+		"extension",
+		"theme",
+		"chat"
+	],
+	"files": [
+		"index.ts"
+	],
+	"pi": {
+		"extensions": [
+			"./index.ts"
+		]
+	},
+	"scripts": {
+		"check": "tsc",
+		"test": "node --experimental-strip-types --test test/bubble.test.mjs"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-tui": ">=1.10.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-tui": "1.10.0",
+		"@types/node": "^22",
+		"typescript": "^5.7"
+	},
+	"engines": {
+		"node": ">=22"
+	}
+}
