@@ -27,19 +27,21 @@ function breakWord(word: string, max: number): string[] {
 
 /**
  * Keeps Markdown from pairing across rows of the bubble, which would pull the outline apart.
- * Within a row, a delimiter character that occurs an odd number of times can't be fully paired
- * there, so its occurrences in that row are swapped for look-alikes and show as typed.
+ * Only a delimiter character that occurs in more than one row can pair across rows. In each row
+ * where such a character occurs an odd number of times, it can't be fully paired within the row,
+ * so its occurrences there are swapped for look-alikes and show as typed.
+ * Changed 2026-12-15 by pi session 5d3ae6aa-0cba-4a88-b1aa-4e5a7bbf59bf: skip characters found in one row only.
  */
 const LOOKALIKE: Record<string, string> = { "`": "\u02cb", "*": "\u2217", "_": "\u02cd", "~": "\u02dc" };
-function balance(line: string): string {
-	let out = line;
+function balance(lines: string[]): string[] {
+	let out = lines;
 	for (const [char, lookalike] of Object.entries(LOOKALIKE)) {
-		if (out.split(char).length % 2 === 0) out = out.split(char).join(lookalike);
+		if (out.filter((line) => line.includes(char)).length < 2) continue;
+		out = out.map((line) => (line.split(char).length % 2 === 0 ? line.split(char).join(lookalike) : line));
 	}
 	return out;
 }
 
-/** Wraps plain text at word boundaries to lines no wider than max columns. Empty lines stay. */
 export function wrap(text: string, max: number): string[] {
 	const lines: string[] = [];
 	for (const paragraph of text.replace(/\r/g, "").replace(/\t/g, "    ").split("\n")) {
@@ -88,7 +90,7 @@ function shownWidth(line: string): number {
 export function bubble(text: string, width: number): string {
 	const frame = 2 + 2 * PADDING_X;
 	const max = Math.max(MIN_TEXT, Math.floor(width * SHARE) - frame);
-	const lines = wrap(text, max).map(balance);
+	const lines = balance(wrap(text, max));
 	const widths = lines.map(shownWidth);
 	const inner = Math.max(...widths);
 	const indent = NBSP.repeat(Math.max(0, width - inner - frame));

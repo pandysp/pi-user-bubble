@@ -49,6 +49,10 @@ test("prose shows as typed", () => {
 	assert.equal(text(render("silver platter 2.", 80)), "silver platter 2.");
 });
 
+test("a marker in only one row shows as typed", () => {
+	assert.equal(text(render(cases["unpaired markers"], 124)), cases["unpaired markers"]);
+});
+
 test("inline Markdown is formatted the way pi formats user messages, edges stay aligned", () => {
 	const rows = render(cases["inline code and emphasis"], 124);
 	shape(rows, 124);

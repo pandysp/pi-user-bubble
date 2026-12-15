@@ -18,7 +18,7 @@ Requires **pi 1.10.0 or later**.
 ## Install
 
 ```sh
-pi install git:github.com/pandysp/pi-user-bubble@v0.1.0
+pi install git:github.com/pandysp/pi-user-bubble@v0.1.1
 ```
 
 Then run `/reload` in a session, or start a new one.
@@ -35,7 +35,7 @@ pi's built-in `system`, `dark` and `light` themes keep their box, so copy one of
 
 The extension registers a [Markdown transformer](https://docs.pi.dev/latest/extensions) for user messages. It wraps your text to fit the bubble, draws the outline with box-drawing characters and pushes the bubble to the right edge.
 
-Your text is formatted the way pi formats user messages: `inline code`, *emphasis* and lists work. Markdown that would reach from one line of the bubble into the next can't be formatted there, because it would pull the outline apart. In such a line, unpaired `` ` `` `*` `_` `~` are shown as look-alike characters (`ˋ ∗ ˍ ˜`). That is also how code fences appear (`ˋˋˋjs`).
+Your text is formatted the way pi formats user messages: `inline code`, *emphasis* and lists work, and something like `2 * 3 = 6 and snake_case` shows exactly as typed. Markdown that would reach from one line of the bubble into the next can't be formatted there, because it would pull the outline apart. So when one of `` ` `` `*` `_` `~` appears on several lines of the bubble, each line where it has no partner shows it as a look-alike character (`ˋ ∗ ˍ ˜`). That is also how code fences appear (`ˋˋˋjs`).
 
 pi runs the transformer again when the terminal width changes, so bubbles follow the window.
 
