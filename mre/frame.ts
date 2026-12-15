@@ -1,14 +1,9 @@
-// MRE: an extension that draws a frame around user messages with the official Markdown transformer.
-// The frame is part of the Markdown, so Markdown in the message can pair across lines and through the frame.
-// pi session 5d3ae6aa-0cba-4a88-b1aa-4e5a7bbf59bf, 2026-12-15.
-export default function (pi: any) {
-	pi.registerMarkdownTransformer(
-		(markdown: string) => {
-			const lines = markdown.split("\n");
-			const width = Math.max(...lines.map((line) => line.length));
-			const row = (line: string) => `│ ${line.padEnd(width)} │`;
-			return [`┌${"─".repeat(width + 2)}┐`, ...lines.map(row), `└${"─".repeat(width + 2)}┘`].join("\\\n");
-		},
-		{ messageTypes: ["user"] },
-	);
-}
+// MRE: a frame around user messages, drawn with the official Markdown transformer, breaks on Markdown.
+// Run: pi -ne -e frame.ts, then send *one and two* on two lines. See README.md. pi session 5d3ae6aa-0cba-4a88-b1aa-4e5a7bbf59bf, 2026-12-15.
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+export default (pi: ExtensionAPI) =>
+	pi.registerMarkdownTransformer((md) => {
+		const lines = md.split("\n");
+		const w = Math.max(...lines.map((l) => l.length));
+		return [`┌${"─".repeat(w + 2)}┐`, ...lines.map((l) => `│ ${l.padEnd(w)} │`), `└${"─".repeat(w + 2)}┘`].join("\\\n");
+	}, { messageTypes: ["user"] });

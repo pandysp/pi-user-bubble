@@ -9,10 +9,10 @@ Not part of the package (pi only loads `../index.ts`). Evidence for a possible f
 
 ```sh
 cp session.jsonl /tmp/mre-session.jsonl   # pi writes to the session file
-pi --no-extensions -e ./frame.ts --session /tmp/mre-session.jsonl
+pi -ne -e ./frame.ts --session /tmp/mre-session.jsonl
 ```
 
-Or type the three messages yourself in `pi --no-extensions -e ./frame.ts`.
+Or type the three messages yourself in `pi -ne -e ./frame.ts`.
 
 ## Result (pi 1.10.0, 80 columns)
 
