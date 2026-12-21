@@ -1,6 +1,6 @@
 {
 	"name": "pi-user-bubble",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Shows your own messages in pi as a right-aligned bubble with a rounded outline, like chat apps.",
 	"type": "module",
 	"license": "MIT",

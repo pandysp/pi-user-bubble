@@ -44,6 +44,14 @@ for (const [name, input] of Object.entries(cases)) {
 	});
 }
 
+test("a row that starts like a list, heading or quote keeps its shape at every width", () => {
+	// From a real message: at width 181, "150) + having …" started a row and was measured as a list.
+	const input =
+		"I will pay roughly the same for 200 mbit less download (500 -> 300) and 100mbit more upload (50 --> 150) + having glasfaser in case after the minimum contract time of 24 months I want to change. See 2. or # 3 > 4 - 5";
+	for (let width = 40; width <= 260; width++) shape(render(input, width), width);
+	assert.equal(text(render(input, 181)).replace(/\n/g, " "), input);
+});
+
 test("prose shows as typed", () => {
 	assert.equal(text(render(cases["long prose"], 400)), cases["long prose"]);
 	assert.equal(text(render("silver platter 2.", 80)), "silver platter 2.");

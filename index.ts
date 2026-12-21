@@ -9,6 +9,7 @@ const RESET = "\x1b[39m";
 const SHARE = 0.7; // widest bubble, as a share of the available width
 const PADDING_X = 2; // spaces between the outline and the text
 const MIN_TEXT = 12;
+const PADDING = NBSP.repeat(PADDING_X); // measured and drawn with the same padding
 
 /** Splits one word into pieces no wider than max columns. */
 function breakWord(word: string, max: number): string[] {
@@ -76,11 +77,15 @@ export const PLAIN_THEME = {
 	strikethrough: plain, underline: plain,
 };
 
-/** Columns a line takes once pi has rendered its inline Markdown (backticks, stars and the like disappear). */
+/**
+ * Columns a line takes once pi has rendered its inline Markdown (backticks, stars and the like disappear).
+ * Measured after the padding, as it is drawn: at the start of a line, "150) + more" would render as a list.
+ * Changed 2026-12-21 by pi session bubble-extension-bug: measure behind the padding, not alone.
+ */
 function shownWidth(line: string): number {
 	if (line === "") return 0;
-	const rows = new Markdown(line, 0, 0, PLAIN_THEME as any, undefined, USER_MARKDOWN as any).render(10_000);
-	return Math.max(0, ...rows.map((row: string) => visibleWidth(row.trimEnd())));
+	const rows = new Markdown(PADDING + line, 0, 0, PLAIN_THEME as any, undefined, USER_MARKDOWN as any).render(10_000);
+	return Math.max(0, ...rows.map((row: string) => visibleWidth(row.trimEnd()))) - PADDING_X;
 }
 
 /**
@@ -94,9 +99,8 @@ export function bubble(text: string, width: number): string {
 	const widths = lines.map(shownWidth);
 	const inner = Math.max(...widths);
 	const indent = NBSP.repeat(Math.max(0, width - inner - frame));
-	const padding = NBSP.repeat(PADDING_X);
 	const row = (line: string, shown: number) =>
-		`${BORDER}│${RESET}${padding}${line}${NBSP.repeat(inner - shown)}${padding}${BORDER}│${RESET}`;
+		`${BORDER}│${RESET}${PADDING}${line}${NBSP.repeat(inner - shown)}${PADDING}${BORDER}│${RESET}`;
 	const rule = "─".repeat(inner + 2 * PADDING_X);
 	const rows = [
 		`${BORDER}╭${rule}╮${RESET}`,

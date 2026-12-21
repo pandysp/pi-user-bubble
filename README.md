@@ -18,7 +18,7 @@ Requires **pi 1.10.0 or later**.
 ## Install
 
 ```sh
-pi install git:github.com/pandysp/pi-user-bubble@v0.1.1
+pi install git:github.com/pandysp/pi-user-bubble@v0.1.2
 ```
 
 Then run `/reload` in a session, or start a new one.
