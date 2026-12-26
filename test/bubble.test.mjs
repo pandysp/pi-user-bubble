@@ -36,6 +36,7 @@ const cases = {
 	"very long word": "x".repeat(120),
 	"inline code at a wrap": "please run `npm test --watch` in the repo before you push anything to main today",
 	"unpaired markers": "2 * 3 = 6 and snake_case and a lone ` backtick",
+	"block starts": ["intro", "# heading", "> quote", "- item", "1) item", "150) + nested", "```", "~~~", "---", "[a]: http://example.com", "<div>", "| a | b |"].join("\n"),
 };
 
 for (const [name, input] of Object.entries(cases)) {
@@ -44,12 +45,8 @@ for (const [name, input] of Object.entries(cases)) {
 	});
 }
 
-test("rows that start like a Markdown block keep their shape and show as typed", () => {
-	// v0.1.1 measured each row on its own, where these become headings, fences or lists.
-	const starts = ["# heading", "> quote", "- item", "1) item", "150) + nested", "```", "~~~", "---", "[a]: http://example.com", "<div>", "| a | b |"];
-	const input = ["intro", ...starts.map((s) => `${s} tail`)].join("\n");
-	for (const width of [40, 80, 124]) shape(render(input, width), width);
-	assert.equal(text(render(input, 124)), input);
+test("rows that start like a Markdown block show as typed", () => {
+	assert.equal(text(render(cases["block starts"], 124)), cases["block starts"]);
 });
 
 test("the reported message keeps its shape at every width", () => {
