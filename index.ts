@@ -31,7 +31,6 @@ function breakWord(word: string, max: number): string[] {
  * Only a delimiter character that occurs in more than one row can pair across rows. In each row
  * where such a character occurs an odd number of times, it can't be fully paired within the row,
  * so its occurrences there are swapped for look-alikes and show as typed.
- * Changed 2026-12-15 by pi session 5d3ae6aa-0cba-4a88-b1aa-4e5a7bbf59bf: skip characters found in one row only.
  */
 const LOOKALIKE: Record<string, string> = { "`": "\u02cb", "*": "\u2217", "_": "\u02cd", "~": "\u02dc" };
 function balance(lines: string[]): string[] {
@@ -79,8 +78,7 @@ export const PLAIN_THEME = {
 
 /**
  * Columns a line takes once pi has rendered its inline Markdown (backticks, stars and the like disappear).
- * Measured after the padding, as it is drawn: at the start of a line, "150) + more" would render as a list.
- * Changed 2026-12-21 by pi session bubble-extension-bug: measure behind the padding, not alone.
+ * Measured after the padding, as it is drawn: alone, "# x", "```" or "150) + x" would render as a heading, a code fence or a list.
  */
 function shownWidth(line: string): number {
 	if (line === "") return 0;

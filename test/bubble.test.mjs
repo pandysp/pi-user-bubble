@@ -44,12 +44,19 @@ for (const [name, input] of Object.entries(cases)) {
 	});
 }
 
-test("a row that starts like a list, heading or quote keeps its shape at every width", () => {
-	// From a real message: at width 181, "150) + having …" started a row and was measured as a list.
+test("rows that start like a Markdown block keep their shape and show as typed", () => {
+	// v0.1.1 measured each row on its own, where these become headings, fences or lists.
+	const starts = ["# heading", "> quote", "- item", "1) item", "150) + nested", "```", "~~~", "---", "[a]: http://example.com", "<div>", "| a | b |"];
+	const input = ["intro", ...starts.map((s) => `${s} tail`)].join("\n");
+	for (const width of [40, 80, 124]) shape(render(input, width), width);
+	assert.equal(text(render(input, 124)), input);
+});
+
+test("the reported message keeps its shape at every width", () => {
+	// At width 181, a row started with "150) + having ...", one column wider than measured.
 	const input =
-		"I will pay roughly the same for 200 mbit less download (500 -> 300) and 100mbit more upload (50 --> 150) + having glasfaser in case after the minimum contract time of 24 months I want to change. See 2. or # 3 > 4 - 5";
+		"I will pay roughly the same for 200 mbit less download (500 -> 300) and 100mbit more upload (50 --> 150) + having glasfaser in case after the minimum contract time of 24 months I want to change.";
 	for (let width = 40; width <= 260; width++) shape(render(input, width), width);
-	assert.equal(text(render(input, 181)).replace(/\n/g, " "), input);
 });
 
 test("prose shows as typed", () => {
