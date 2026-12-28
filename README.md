@@ -37,7 +37,7 @@ The extension registers a [Markdown transformer](https://docs.pi.dev/latest/exte
 
 Your text is formatted the way pi formats user messages: `inline code`, *emphasis* and lists work, and something like `2 * 3 = 6 and snake_case` shows exactly as typed. Markdown that would reach from one line of the bubble into the next can't be formatted there, because it would pull the outline apart. So when one of `` ` `` `*` `_` `~` appears on several lines of the bubble, each line where it has no partner shows it as a look-alike character (`ˋ ∗ ˍ ˜`). That is also how code fences appear (`ˋˋˋjs`).
 
-**Known limit:** some other Markdown can still shift the outline: HTML comments and links that wrap onto the next line, and a line with `\[`.
+**Known limit:** some other Markdown can still shift the outline: HTML comments and links that wrap onto the next line, a line with `\[`, and lines with two of the same marker that don't pair with each other (`_-_T`).
 
 pi runs the transformer again when the terminal width changes, so bubbles follow the window.
 
