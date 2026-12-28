@@ -1,13 +1,12 @@
 // Renders bubbles through pi-tui's Markdown component, as pi does, and checks the shape.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { stripVTControlCharacters } from "node:util";
 import { Markdown, visibleWidth } from "@earendil-works/pi-tui";
 import { bubble, PLAIN_THEME, USER_MARKDOWN } from "../index.ts";
 
-const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, "");
-
 function render(text, width) {
-	const rows = new Markdown(bubble(text, width), 0, 0, PLAIN_THEME, undefined, USER_MARKDOWN).render(width).map((l) => strip(l).trimEnd());
+	const rows = new Markdown(bubble(text, width), 0, 0, PLAIN_THEME, undefined, USER_MARKDOWN).render(width).map((l) => stripVTControlCharacters(l).trimEnd());
 	while (rows.length && rows[rows.length - 1] === "") rows.pop();
 	return rows;
 }
@@ -36,6 +35,10 @@ const cases = {
 	"very long word": "x".repeat(120),
 	"inline code at a wrap": "please run `npm test --watch` in the repo before you push anything to main today",
 	"unpaired markers": "2 * 3 = 6 and snake_case and a lone ` backtick",
+	"no visible text": "<!-- x -->",
+	"bold across a wrap": "**this bold text is long enough that it wraps to the next row of the bubble at every width that is tested here, even the widest**",
+	"code marks in two rows": "``\n``",
+	"special spaces": "hello\u00a0\nline\u2028separator\n\u00a0\u00a0indented",
 	"block starts": ["intro", "# heading", "> quote", "- item", "1) item", "150) + nested", "```", "~~~", "---", "[a]: http://example.com", "<div>", "| a | b |"].join("\n"),
 };
 

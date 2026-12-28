@@ -29,22 +29,23 @@ function breakWord(word: string, max: number): string[] {
 /**
  * Keeps Markdown from pairing across rows of the bubble, which would pull the outline apart.
  * Only a delimiter character that occurs in more than one row can pair across rows. In each row
- * where such a character occurs an odd number of times, it can't be fully paired within the row,
- * so its occurrences there are swapped for look-alikes and show as typed.
+ * where such a character occurs in an odd number of runs ("**" is one run), it can't be fully paired
+ * within the row, so its occurrences there are swapped for look-alikes and show as typed.
  */
 const LOOKALIKE: Record<string, string> = { "`": "\u02cb", "*": "\u2217", "_": "\u02cd", "~": "\u02dc" };
 function balance(lines: string[]): string[] {
 	let out = lines;
 	for (const [char, lookalike] of Object.entries(LOOKALIKE)) {
 		if (out.filter((line) => line.includes(char)).length < 2) continue;
-		out = out.map((line) => (line.split(char).length % 2 === 0 ? line.split(char).join(lookalike) : line));
+		const runs = new RegExp(`\\${char}+`, "g");
+		out = out.map((line) => ((line.match(runs)?.length ?? 0) % 2 ? line.split(char).join(lookalike) : line));
 	}
 	return out;
 }
 
 export function wrap(text: string, max: number): string[] {
 	const lines: string[] = [];
-	for (const paragraph of text.replace(/\r/g, "").replace(/\t/g, "    ").split("\n")) {
+	for (const paragraph of text.replace(/[^\S\n]/g, " ").split("\n")) {
 		if (paragraph.trim() === "") {
 			lines.push("");
 			continue;
@@ -81,9 +82,8 @@ export const PLAIN_THEME = {
  * Measured after the padding, as it is drawn: alone, "# x", "```" or "150) + x" would render as a heading, a code fence or a list.
  */
 function shownWidth(line: string): number {
-	if (line === "") return 0;
 	const rows = new Markdown(PADDING + line, 0, 0, PLAIN_THEME as any, undefined, USER_MARKDOWN as any).render(10_000);
-	return Math.max(0, ...rows.map((row: string) => visibleWidth(row.trimEnd()))) - PADDING_X;
+	return Math.max(0, ...rows.map((row: string) => visibleWidth(row.trimEnd()) - PADDING_X));
 }
 
 /**
